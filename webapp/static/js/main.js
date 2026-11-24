@@ -87,7 +87,7 @@ function setFileRead(lessonId, fileIndex, read) {
 // Hidden lesson categories (the group chips on a course page). A hidden
 // category keeps its chip visible but removes its lessons from the menu.
 // Stored per course as { [courseId]: { [groupName]: true }, ... }.
-const HIDDEN_GROUPS_KEY = 'aplus_hidden_groups';
+const HIDDEN_GROUPS_KEY = 'combinedmaths_hidden_groups';
 
 // Returns the flat { [groupName]: true } map for one course.
 function getHiddenGroups(courseId) {
@@ -125,6 +125,22 @@ function setGroupHidden(courseId, group, hidden) {
         delete all[courseId][group];
     }
     localStorage.setItem(HIDDEN_GROUPS_KEY, JSON.stringify(all));
+}
+
+// Option to remove watched lessons from the course menu. Like the watched
+// flags themselves, this is a browser-only preference.
+const HIDE_WATCHED_KEY = 'combinedmaths_hide_watched';
+
+function getHideWatched() {
+    try {
+        return JSON.parse(localStorage.getItem(HIDE_WATCHED_KEY) || 'false') === true;
+    } catch (error) {
+        return false;
+    }
+}
+
+function setHideWatched(hide) {
+    localStorage.setItem(HIDE_WATCHED_KEY, JSON.stringify(!!hide));
 }
 
 // Last-watched-position tracking (stored client-side, same pattern as the
@@ -270,6 +286,8 @@ window.CombinedMathsPlayer = {
     checkAuth,
     isLessonWatched,
     setLessonWatched,
+    getHideWatched,
+    setHideWatched,
     getHiddenGroups,
     isGroupHidden,
     setGroupHidden,
