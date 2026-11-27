@@ -98,6 +98,21 @@ package together in the same directory.
 Credentials are entered directly on the web login page — every user logs in
 with their own CombinedMaths account.
 
+For a **private, single-user** instance (e.g. Docker on your own PC) you can
+instead save your credentials in `.env` and skip the login form entirely:
+
+```bash
+cp .env.example .env
+# set COMBINEDMATHS_MOBILE and COMBINEDMATHS_PASSWORD in .env
+docker compose up -d          # recreates the container with the new variables
+```
+
+The app then signs in automatically whenever a session is missing. Logging out
+still shows the form until you log in again. Keep `.env` private: it is
+git-ignored and excluded from the Docker image, but anyone with access to the
+host filesystem can read it. Do not use this on shared or public deployments —
+leave both variables unset there so every user logs in with their own account.
+
 ## Usage
 
 ```bash
@@ -144,7 +159,22 @@ docker compose up --build -d
 
 See `docker-compose.yml` and `.env.example` for the supported environment
 variables (`FLASK_SECRET_KEY`, `COMBINEDMATHS_STATE_DB`, optional
-`GUNICORN_*`).
+`COMBINEDMATHS_MOBILE` / `COMBINEDMATHS_PASSWORD` for a private single-user
+setup, and `GUNICORN_*`).
+
+> **Existing data — one-time ownership fix:** If you upgrade from a version that
+> ran the container as `appuser` (uid `10001`), the DB file is still owned by
+> that uid and the new `user: 1000:1000` container will get
+> `attempt to write a readonly database`. Fix it once:
+>
+> ```bash
+> docker run --rm -v ./data:/data python:3.12-slim chown 1000:1000 /data/combinedmaths_state.db
+> docker run --rm -v ./data:/data python:3.12-slim chmod 644 /data/combinedmaths_state.db
+> docker compose up --build -d
+> ```
+>
+> If your host UID/GID are not `1000/1000`, replace `1000:1000` with
+> `$(id -u):$(id -g)` and set `COMBINEDMATHS_UID`/`COMBINEDMATHS_GID` accordingly.
 
 ### Bare server — gunicorn + systemd
 
@@ -179,7 +209,9 @@ the public network. The app binds `0.0.0.0:5000` by default (`GUNICORN_BIND`).
 ### Multi-user notes
 
 - **Login is per-account.** The form is always blank — every user enters
-  their own credentials.
+  their own credentials. Automatic login only happens when both
+  `COMBINEDMATHS_MOBILE` and `COMBINEDMATHS_PASSWORD` are configured; keep
+  those unset on a shared instance.
 - **State is user-scoped.** The store keys everything by
   `<namespace>:<user>:<lesson>`, so two users watching the *same* lesson never
   clobber each other's session or download progress.
