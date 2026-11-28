@@ -130,7 +130,7 @@ function setGroupHidden(courseId, group, hidden) {
 // Hidden courses on the courses menu. Stored as { [courseId]: title, ... }
 // (the title lets the hidden list show names even if a course disappears from
 // the API response). Like the other UI preferences, this is browser-local.
-const HIDDEN_COURSES_KEY = 'aplus_hidden_courses';
+const HIDDEN_COURSES_KEY = 'combinedmaths_hidden_courses';
 
 function getHiddenCourses() {
     let all;

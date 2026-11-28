@@ -48,14 +48,14 @@ function escapeHTML(val) {
 
 function isCourseHidden(courseId) {
     return Object.prototype.hasOwnProperty.call(
-        AplusPlayer.getHiddenCourses(), String(courseId));
+        CombinedMathsPlayer.getHiddenCourses(), String(courseId));
 }
 
 function renderHiddenCourses() {
     const toggle = document.getElementById('hidden-courses-toggle');
     const panel = document.getElementById('hidden-courses-panel');
     const list = document.getElementById('hidden-courses-list');
-    const entries = Object.entries(AplusPlayer.getHiddenCourses())
+    const entries = Object.entries(CombinedMathsPlayer.getHiddenCourses())
         .sort((a, b) => String(a[1]).localeCompare(String(b[1])));
 
     toggle.textContent = `Hidden courses (${entries.length})`;
@@ -177,17 +177,17 @@ window.toggleHiddenCoursesPanel = function() {
 
 window.hideCourse = function(courseId) {
     const course = allCourses.find(c => String(c._id) === String(courseId));
-    AplusPlayer.setCourseHidden(courseId, course ? course.title : 'Untitled Course', true);
+    CombinedMathsPlayer.setCourseHidden(courseId, course ? course.title : 'Untitled Course', true);
     renderCourses();
 };
 
 window.unhideCourse = function(courseId) {
-    AplusPlayer.setCourseHidden(courseId, '', false);
+    CombinedMathsPlayer.setCourseHidden(courseId, '', false);
     renderCourses();
 };
 
 window.unhideAllCourses = function() {
-    AplusPlayer.clearHiddenCourses();
+    CombinedMathsPlayer.clearHiddenCourses();
     hiddenPanelOpen = false;
     renderCourses();
 };
