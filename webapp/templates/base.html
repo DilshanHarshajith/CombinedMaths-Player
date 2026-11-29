@@ -31,6 +31,12 @@
         <p>Unofficial CombinedMaths Player - For personal use with your own paid account</p>
     </footer>
 
+    {# Server-side preferences are injected before main.js so every helper can read them synchronously. #}
+    <script>
+        window.COMBINEDMATHS_USER_KEY = {{ combinedmaths_user_key|tojson }};
+        window.COMBINEDMATHS_PREFS = {{ combinedmaths_preferences|tojson }};
+        window.COMBINEDMATHS_PREFS_HAS_DATA = {{ combinedmaths_preferences_has_data|tojson }};
+    </script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
     {% block scripts %}{% endblock %}
 </body>
